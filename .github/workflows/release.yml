@@ -94,13 +94,12 @@ jobs:
           (cd dist && sha256sum *.apk > SHA256SUMS)
           awk -v tag="$tag" '/^## / { found = ($2 == tag); next } found { print }' CHANGELOG.md > dist/release-notes.md
           if [ -s dist/release-notes.md ]; then
+            echo >> dist/release-notes.md
+            echo "## 签名" >> dist/release-notes.md
+            echo >> dist/release-notes.md
             if [ -n "${PHONEIX_SIGNING:-}" ]; then
-              echo "## 签名" >> dist/release-notes.md
-              echo >> dist/release-notes.md
               echo "APK 使用正式发布密钥签名，证书 SHA-256：\`$CERT\`。" >> dist/release-notes.md
             else
-              echo "## 签名" >> dist/release-notes.md
-              echo >> dist/release-notes.md
               echo "这一版还没有正式签名，APK 用的是 debug 签名（CI 临时的密钥）；它和其它版本签名的包不能互相覆盖安装，" >> dist/release-notes.md
               echo "升级或换包前要先卸载旧版。" >> dist/release-notes.md
             fi
