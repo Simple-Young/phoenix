@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+// release 签名：密钥库与口令不进仓库。属性文件（storeFile/storePassword/keyAlias/keyPassword）的路径取环境变量
+// PHONEIX_SIGNING，未设置时用 ~/.config/phoneix/signing/release-signing.properties；文件不存在时退回 debug 签名
+// （首版本地出包测试、CI 没配 Secrets 时的情况）。
+val releaseSigningFile = System.getenv("PHONEIX_SIGNING")?.takeIf { it.isNotBlank() }?.let { File(it) }
+    ?: File(System.getProperty("user.home"), ".config/phoneix/signing/release-signing.properties")
 
 android {
     namespace = "com.atlantz.phoneix"
@@ -16,6 +24,18 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (releaseSigningFile.exists()) {
+            create("release") {
+                val props = Properties().apply { releaseSigningFile.inputStream().use { load(it) } }
+                storeFile = File(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -24,8 +44,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // 首版尚无正式签名，先用 debug 签名方便出包测试
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

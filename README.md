@@ -60,6 +60,32 @@ adb shell am start -n com.atlantz.phoneix/.MainActivity --es phoneix.demo servic
 # 上面这条走的是真实前台服务：没有设备时会停在"等待设备接入"，点取消即可
 ```
 
+## 发版
+
+版本号在 `app/build.gradle.kts` 的 `versionName`。把对应的 `v<版本>` 标签推上去就会自动发版（`.github/workflows/release.yml`）：
+JVM 单元测试 → 构建 release / debug 包 → 校验签名与版本 → 创建 GitHub Release，上传两个 APK 和 `SHA256SUMS`。
+发布说明取 `CHANGELOG.md` 里 `## v<版本>` 那一节。
+
+```bash
+git tag -a v0.1.1 -m "Phoneix v0.1.1" && git push origin v0.1.1
+```
+
+要重新发布某个版本：在 Actions 页面手动运行 release 工作流，选那个标签。
+
+没有配置签名时，release 包用 debug 签名——CI 上每次运行都是新的密钥，装过旧版的手机要先卸载才能装新包。
+要固定签名，在仓库 Settings → Secrets and variables → Actions 里加四个 Secret（密钥库和口令不进仓库）：
+
+| Secret | 内容 |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | 密钥库文件的 base64（`base64 -w0 phoneix-release.jks`） |
+| `RELEASE_KEYSTORE_PASSWORD` | 密钥库口令 |
+| `RELEASE_KEY_ALIAS` | 密钥别名 |
+| `RELEASE_KEY_PASSWORD` | 别名的口令 |
+
+本地出 release 包时，把同样的四项写进 `~/.config/phoneix/signing/release-signing.properties`
+（`storeFile` / `storePassword` / `keyAlias` / `keyPassword`），或者用环境变量 `PHONEIX_SIGNING` 指向这个文件；
+没有这个文件时同样退回 debug 签名。
+
 ## 使用
 
 1. 把固件 `.img` 放到手机存储。

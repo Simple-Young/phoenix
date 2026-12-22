@@ -1,0 +1,146 @@
+name: release
+
+# 推送 v<版本> 标签 → JVM 单元测试 + 构建 → 校验签名与版本 → 创建 GitHub Release 并上传 APK
+#   标签必须等于 app/build.gradle.kts 里的 versionName（v0.1.0 ↔ "0.1.0"），发布说明取 CHANGELOG.md 里同名的一节
+#   手动运行：选一个已有的 v<版本> 标签，重新构建并更新该版本的 Release
+#
+# 签名：仓库 Secrets 里有 RELEASE_KEYSTORE_BASE64 / RELEASE_KEYSTORE_PASSWORD / RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD
+# 时用它签名；没有的话用 debug 签名（CI 上每次运行都是新的密钥，装过旧版的手机要先卸载）。清单见 README「发版」
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 同一个标签不并发发版，也不中途取消
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 测试 + 构建 + 发版
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-35 build-tools;34.0.0
+
+      - name: 标签与 versionName 一致
+        id: version
+        run: |
+          set -euo pipefail
+          tag="${{ github.ref_name }}"
+          case "$GITHUB_REF" in refs/tags/v*) ;; *) echo "::error::请在 v<版本> 标签上运行（当前是 $GITHUB_REF）"; exit 1 ;; esac
+          version="$(grep -oP '(?<=versionName = ")[^"]+' app/build.gradle.kts)"
+          [ "v$version" = "$tag" ] || { echo "::error::标签 $tag 与 versionName $version 不一致"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: 签名材料（Secrets → 仓库外的属性文件，见 app/build.gradle.kts）
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::没有配置 RELEASE_* Secrets，release 包用 debug 签名（CI 临时的密钥）"
+            exit 0
+          fi
+          for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::缺少仓库 Secret RELEASE_$name"; exit 1; }
+          done
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$RUNNER_TEMP/release-signing.properties"
+          echo "PHONEIX_SIGNING=$RUNNER_TEMP/release-signing.properties" >> "$GITHUB_ENV"
+
+      - name: JVM 单元测试 + 构建 release / debug 包
+        run: ./gradlew testDebugUnitTest assembleRelease assembleDebug
+
+      - name: 校验签名与版本
+        id: verify
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          for variant in release debug; do
+            apk="app/build/outputs/apk/$variant/app-$variant.apk"
+            "$bt/aapt2" dump badging "$apk" | grep -q "versionName='$version'" || { echo "::error::$apk 的版本不是 $version"; exit 1; }
+            "$bt/apksigner" verify --print-certs "$apk" > /dev/null
+          done
+          cert="$("$bt/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk \
+            | grep 'certificate SHA-256' | head -n 1 | cut -d: -f2 | tr -d ' ')"
+          echo "cert=$cert" >> "$GITHUB_OUTPUT"
+
+      - name: 整理素材（发布说明、SHA256SUMS）
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          tag="v$version"
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/phoneix_v$version.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/phoneix_v${version}_debug.apk"
+          (cd dist && sha256sum *.apk > SHA256SUMS)
+          awk -v tag="$tag" '/^## / { found = ($2 == tag); next } found { print }' CHANGELOG.md > dist/release-notes.md
+          if [ -s dist/release-notes.md ]; then
+            if [ -n "${PHONEIX_SIGNING:-}" ]; then
+              echo "## 签名" >> dist/release-notes.md
+              echo >> dist/release-notes.md
+              echo "APK 使用正式发布密钥签名，证书 SHA-256：\`$CERT\`。" >> dist/release-notes.md
+            else
+              echo "## 签名" >> dist/release-notes.md
+              echo >> dist/release-notes.md
+              echo "这一版还没有正式签名，APK 用的是 debug 签名（CI 临时的密钥）；它和其它版本签名的包不能互相覆盖安装，" >> dist/release-notes.md
+              echo "升级或换包前要先卸载旧版。" >> dist/release-notes.md
+            fi
+          else
+            echo "::warning::CHANGELOG.md 里没有 $tag 这一节，发布说明只含自动生成的提交记录"
+            : > dist/release-notes.md
+          fi
+        env:
+          CERT: ${{ steps.verify.outputs.cert }}
+
+      - name: 创建 Release、上传 APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="v${{ steps.version.outputs.version }}"
+          if gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then
+            # 手动重新运行：更新说明和文件，不新建
+            if [ -s dist/release-notes.md ]; then gh release edit "$tag" --repo "$REPO" --notes-file dist/release-notes.md; fi
+            gh release upload "$tag" --repo "$REPO" dist/*.apk dist/SHA256SUMS --clobber
+          elif [ -s dist/release-notes.md ]; then
+            gh release create "$tag" --repo "$REPO" --verify-tag --title "Phoneix $tag" --notes-file dist/release-notes.md \
+              dist/*.apk dist/SHA256SUMS
+          else
+            gh release create "$tag" --repo "$REPO" --verify-tag --title "Phoneix $tag" --generate-notes dist/*.apk dist/SHA256SUMS
+          fi
+
+      - name: 结果
+        if: always()
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CERT: ${{ steps.verify.outputs.cert }}
+        run: |
+          {
+            echo "### 发版"
+            echo
+            if [ -n "$VERSION" ]; then
+              echo "- 版本：v$VERSION"
+              echo "- Release：https://github.com/${{ github.repository }}/releases/tag/v$VERSION"
+            fi
+            if [ -n "$CERT" ]; then echo "- release 包签名证书 SHA-256：\`$CERT\`"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
