@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 全志 FEL / FES(EFEX) 设备：VID 0x1f3a = 7994，PID 0xefe8 = 61416 -->
+    <usb-device vendor-id="7994" product-id="61416" />
+    <!-- 旧平台 FES 设备：PID 0x1010 = 4112 -->
+    <usb-device vendor-id="7994" product-id="4112" />
+    <!-- 正在正常运行的全志 RTOS / Tina 设备（ADB 接口，class 255 / 66 / 1）：VID 0x18d1 = 62017，PID 0xd002 = 53250。
+         插上时自动拿到权限，开始烧录后由 App 执行 adb reboot efex 让它重启进烧录模式 -->
+    <usb-device vendor-id="62017" product-id="53250" />
+</resources>

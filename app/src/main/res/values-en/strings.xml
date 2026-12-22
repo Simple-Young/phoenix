@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phoneix</string>
+
+    <!-- Prepare -->
+    <string name="section_firmware">Firmware</string>
+    <string name="firmware_pick">Choose firmware (.img)</string>
+    <string name="firmware_change">Change firmware</string>
+    <string name="firmware_loading">Reading firmware…</string>
+    <string name="firmware_hint">Supports Allwinner IMAGEWTY images (the format used by PhoenixSuit / LiveSuit). Encrypted images are not supported.</string>
+    <string name="firmware_format">%1$s · header v%2$d · %3$d files · firmware ID 0x%4$x · platform ID 0x%5$x</string>
+    <string name="firmware_source_dlinfo">Partition images are matched using the download list bundled with the firmware (dlinfo.fex).</string>
+    <string name="firmware_source_sys">The firmware has no bundled download list; partition images are matched using sys_partition.fex.</string>
+
+    <string name="section_partitions">Partitions (%1$d)</string>
+    <string name="partition_image">image %1$s</string>
+    <string name="partition_capacity">size %1$s</string>
+    <string name="partition_capacity_rest">size: to end of storage</string>
+    <string name="partition_user_data">user data</string>
+    <string name="partition_no_image">no image in firmware, left untouched</string>
+
+    <string name="section_mode">Flash mode</string>
+    <string name="mode_partition">Selected partitions</string>
+    <string name="mode_partition_desc">Only flash the partitions ticked above</string>
+    <string name="mode_keep_data">Upgrade, keep data</string>
+    <string name="mode_keep_data_desc">Flash all system partitions, keep user data (UDISK etc.)</string>
+    <string name="mode_partition_erase">Upgrade, erase partitions</string>
+    <string name="mode_partition_erase_desc">Flash all partitions and erase their contents</string>
+    <string name="mode_full_erase">Upgrade, erase all</string>
+    <string name="mode_full_erase_desc">Erase the whole storage first, then flash. Most thorough and slowest.</string>
+
+    <string name="section_options">Options</string>
+    <string name="option_verify">Verify after writing</string>
+    <string name="option_verify_desc">The device reads each partition back for comparison. Slower but safer.</string>
+    <string name="option_post_action">When finished</string>
+    <string name="post_reboot">Reboot the device</string>
+    <string name="post_poweroff">Power off</string>
+    <string name="post_none">Leave as is</string>
+
+    <string name="section_device">Device</string>
+    <string name="device_none">No Allwinner device detected. You can connect it later: after “Start flashing”, the flashing page waits for it; a running board is rebooted into flash mode automatically once connected.</string>
+    <string name="device_granted">Permission granted</string>
+    <string name="device_no_permission">USB access not granted</string>
+    <string name="device_grant">Grant</string>
+    <string name="device_hint">The device re-enumerates during flashing (FEL → FES). Android will ask for USB permission again: tap “Allow”, optionally “always”.</string>
+    <string name="device_running">Running (ADB) · Flashing reboots it into flash mode automatically</string>
+    <string name="device_enter_hint">A running board needs no buttons: connect it to the phone and start flashing; Phoneix runs adb reboot efex to reboot it into flash mode (same as PhoenixSuit “one-key”). You can also enter FEL mode manually (hold FEL/BOOT while powering on).</string>
+
+    <string name="check_running">Checking firmware with the current options…</string>
+    <string name="check_ok">Check passed: %1$d partitions, %2$s in total; %3$d match the checksums bundled with the firmware</string>
+    <string name="check_failed">Firmware check failed: %1$s</string>
+
+    <string name="hint_power">Powering the board externally is recommended: a phone\'s OTG output is limited, and a power drop during flashing can leave the device unbootable.</string>
+    <string name="start">Start flashing</string>
+    <string name="start_blocked">Choose a firmware and pass the check to start</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Stages -->
+    <string name="stage_init">Preparing firmware</string>
+    <string name="stage_connect_device">Connect to device</string>
+    <string name="stage_fel_dram">Initializing DRAM (fes1)</string>
+    <string name="stage_fel_uboot">Loading U-Boot</string>
+    <string name="stage_fel_reconnect">Waiting for the device to reconnect in FES mode</string>
+    <string name="stage_fes_query">Querying device information</string>
+    <string name="stage_fes_erase">Sending erase flag</string>
+    <string name="stage_fes_mbr">Writing partition table (MBR)</string>
+    <string name="stage_fes_partitions">Flashing partitions</string>
+    <string name="stage_fes_boot">Writing Boot0 / Boot1</string>
+    <string name="stage_fes_mode">Finishing up</string>
+
+    <!-- Flashing -->
+    <string name="flash_title">Flashing</string>
+    <string name="flash_preparing">Preparing firmware…</string>
+    <string name="flash_partition">Partition %1$s (%2$d/%3$d)</string>
+    <string name="flash_waiting">Waiting for a device · %1$s left</string>
+    <string name="flash_wait_hint">Put the board into flash mode and connect it to the phone with an OTG cable; flashing starts automatically:\n• Running board (ADB): just leave it connected, it is rebooted into flash mode automatically\n• Board already in flash (FES / U-Boot) mode: just connect it\n• FEL mode: power off, hold FEL/BOOT, power on\n• Tap “Allow” when Android asks for USB permission</string>
+    <string name="flash_log">Log</string>
+    <string name="flash_cancel_title">Cancel flashing?</string>
+    <string name="flash_cancel_text">The device may be left in FEL or U-Boot mode and needs another flash to boot normally.</string>
+    <string name="flash_cancel_text_early">Nothing has been written to the device yet; it is safe to cancel.</string>
+    <string name="flash_cancel_yes">Cancel flashing</string>
+    <string name="flash_keep_going">Keep flashing</string>
+
+    <!-- Result -->
+    <string name="result_success">Flashing succeeded</string>
+    <string name="result_success_text">The firmware has been written to the device. You may disconnect it.</string>
+    <string name="result_warnings_title">Finished with verification warnings</string>
+    <string name="result_warnings">Read-back verification failed for %1$d partition(s); the device may not boot. Check the power supply and OTG cable, then flash again.</string>
+    <string name="result_failed">Flashing failed</string>
+    <string name="result_cancelled">Flashing cancelled</string>
+    <string name="result_elapsed">Elapsed %1$s</string>
+    <string name="result_last_log">Last log lines</string>
+    <string name="export_log">Export log</string>
+    <string name="export_done">Log exported</string>
+    <string name="export_failed">Export failed</string>
+    <string name="back">Back</string>
+
+    <!-- Error explanations -->
+    <string name="error_firmware_format">The firmware file is damaged, encrypted, or not an Allwinner IMG image. Download the firmware again.</string>
+    <string name="error_firmware_entry_missing">The firmware lacks a file required for flashing (fes1 / U-Boot / partition table …), or its packaging is not supported yet.</string>
+    <string name="error_no_device">No Allwinner device that can be flashed was detected while waiting. Put the board into FEL or flash (FES) mode, connect the OTG cable and start again.</string>
+    <string name="error_device_open_failed">Could not open the USB device. Unplug and replug it, or clear this app\'s USB defaults in system settings and retry.</string>
+    <string name="error_permission_denied">USB access was not granted. Tap “Allow” in the system dialog.</string>
+    <string name="error_usb_transfer">USB transfer failed. Usually a bad cable or insufficient power: try a short OTG cable and power the board externally.</string>
+    <string name="error_usb_timeout">The device stopped responding. It may have lost power or hung during flashing; put it back into FEL mode and retry.</string>
+    <string name="error_device_disconnected">The device disconnected during flashing. Check power and the OTG cable, then flash again.</string>
+    <string name="error_protocol">The device rejected a command. The board\'s FES / U-Boot version may not match this firmware.</string>
+    <string name="error_invalid_device_mode">The device is neither in FEL nor in FES mode.</string>
+    <string name="error_dram_init_failed">fes1 reported that DRAM initialization failed. Make sure the firmware matches the board.</string>
+    <string name="error_uboot_startup_timeout">The device did not reappear in FES mode after U-Boot started. If a USB permission dialog showed up, tap “Allow” (optionally “always”) and retry.</string>
+    <string name="error_verify_failed">The data read back from the device differs from what was written. Check the power supply and flash again.</string>
+    <string name="error_boot_component_missing">The firmware lacks the boot files (Boot0 / Boot1) for the device\'s storage type.</string>
+    <string name="error_cancelled">Cancelled.</string>
+    <string name="error_internal">Internal error. Export the log to help diagnose it.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Flashing progress</string>
+    <string name="notif_preparing">Preparing firmware</string>
+    <string name="notif_waiting">Waiting for a device</string>
+    <string name="notif_flashing">Flashing</string>
+    <string name="notif_partition">%1$s (%2$d/%3$d)</string>
+    <string name="notif_done">Flashing succeeded</string>
+    <string name="notif_done_text">The firmware has been written to the device</string>
+    <string name="notif_done_with_warnings">Finished with verification warnings</string>
+    <string name="notif_failed">Flashing failed</string>
+</resources>

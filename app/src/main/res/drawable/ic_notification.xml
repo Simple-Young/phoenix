@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏小图标：全志设备 USB 烧录的"下载"符号，单色 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3L12,13.5" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.5,10.5L12,15L16.5,10.5L15,9L12,12L9,9Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,17h14v2H5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,2h2v2h-2z" />
+</vector>

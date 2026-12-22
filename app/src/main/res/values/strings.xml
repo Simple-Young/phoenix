@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phoneix</string>
+
+    <!-- 准备页 -->
+    <string name="section_firmware">固件</string>
+    <string name="firmware_pick">选择固件（.img）</string>
+    <string name="firmware_change">更换固件</string>
+    <string name="firmware_loading">正在读取固件…</string>
+    <string name="firmware_hint">支持全志 IMAGEWTY 格式的 IMG 固件（PhoenixSuit / LiveSuit 使用的格式）。加密固件不支持。</string>
+    <string name="firmware_format">%1$s · 头版本 v%2$d · %3$d 个文件 · 固件 ID 0x%4$x · 平台 ID 0x%5$x</string>
+    <string name="firmware_source_dlinfo">分区镜像按固件内置的下载清单（dlinfo.fex）匹配。</string>
+    <string name="firmware_source_sys">固件没有内置下载清单，分区镜像按 sys_partition.fex 匹配。</string>
+
+    <string name="section_partitions">分区（%1$d）</string>
+    <string name="partition_image">镜像 %1$s</string>
+    <string name="partition_capacity">容量 %1$s</string>
+    <string name="partition_capacity_rest">容量到存储末尾</string>
+    <string name="partition_user_data">用户数据</string>
+    <string name="partition_no_image">固件里没有镜像，不会被改写</string>
+
+    <string name="section_mode">烧录模式</string>
+    <string name="mode_partition">指定分区</string>
+    <string name="mode_partition_desc">只烧上面勾选的分区</string>
+    <string name="mode_keep_data">保留数据升级</string>
+    <string name="mode_keep_data_desc">烧写全部系统分区，保留用户数据（UDISK 等）</string>
+    <string name="mode_partition_erase">分区擦除升级</string>
+    <string name="mode_partition_erase_desc">烧写全部分区并擦除分区内容</string>
+    <string name="mode_full_erase">全盘擦除升级</string>
+    <string name="mode_full_erase_desc">先擦除整片存储再烧写，最彻底，耗时最长</string>
+
+    <string name="section_options">选项</string>
+    <string name="option_verify">烧写后回读校验</string>
+    <string name="option_verify_desc">每个分区写完后让设备回读比对，更慢但更安全</string>
+    <string name="option_post_action">烧录完成后</string>
+    <string name="post_reboot">重启设备</string>
+    <string name="post_poweroff">关机</string>
+    <string name="post_none">保持当前状态</string>
+
+    <string name="section_device">设备</string>
+    <string name="device_none">未检测到全志设备。设备可以稍后再接：点了“开始烧录”后烧录页会等它接入；正在运行的板子接上后会自动重启进烧录模式。</string>
+    <string name="device_granted">已授权</string>
+    <string name="device_no_permission">未授权 USB 访问</string>
+    <string name="device_grant">授权</string>
+    <string name="device_hint">烧录中设备会重新枚举（FEL → FES），系统会再次弹出 USB 授权，请点“允许”，可勾选“默认打开”。</string>
+    <string name="device_running">正在运行（ADB）· 开始烧录时会自动让它重启进入烧录模式</string>
+    <string name="device_enter_hint">板子正常运行时不需要按键：连上手机后开始烧录，Phoneix 会执行 adb reboot efex 让它自己重启进烧录模式（与 PhoenixSuit 的“一键刷机”相同）。也可以手动进入 FEL 模式（按住 FEL/BOOT 键上电）。</string>
+
+    <string name="check_running">正在按当前选项检查固件…</string>
+    <string name="check_ok">检查通过：%1$d 个分区，共 %2$s；其中 %3$d 个与固件自带的校验和一致</string>
+    <string name="check_failed">固件检查未通过：%1$s</string>
+
+    <string name="hint_power">建议给板子外接供电：手机 OTG 输出电流有限，烧录中掉电会中断并可能留下无法启动的设备。</string>
+    <string name="start">开始烧录</string>
+    <string name="start_blocked">选择固件并通过检查后即可开始</string>
+    <string name="action_cancel">取消</string>
+
+    <!-- 阶段 -->
+    <string name="stage_init">准备固件</string>
+    <string name="stage_connect_device">连接设备</string>
+    <string name="stage_fel_dram">初始化 DRAM（fes1）</string>
+    <string name="stage_fel_uboot">加载 U-Boot</string>
+    <string name="stage_fel_reconnect">等待设备以 FES 模式重新连接</string>
+    <string name="stage_fes_query">查询设备信息</string>
+    <string name="stage_fes_erase">发送擦除标志</string>
+    <string name="stage_fes_mbr">写入分区表（MBR）</string>
+    <string name="stage_fes_partitions">烧写分区</string>
+    <string name="stage_fes_boot">写入 Boot0 / Boot1</string>
+    <string name="stage_fes_mode">收尾</string>
+
+    <!-- 烧录页 -->
+    <string name="flash_title">正在烧录</string>
+    <string name="flash_preparing">正在准备固件…</string>
+    <string name="flash_partition">分区 %1$s（%2$d/%3$d）</string>
+    <string name="flash_waiting">等待设备接入 · 剩余 %1$s</string>
+    <string name="flash_wait_hint">让板子进入烧录模式后用 OTG 线接到手机，检测到后自动开始：\n• 正在运行的板子（ADB）：保持连接即可，会自动让它重启进烧录模式\n• 板子已在烧录（FES / U-Boot）模式：直接连接\n• FEL 模式：断电，按住 FEL/BOOT 键再上电\n• 弹出 USB 授权时点“允许”</string>
+    <string name="flash_log">日志</string>
+    <string name="flash_cancel_title">取消烧录？</string>
+    <string name="flash_cancel_text">设备可能停在 FEL 或 U-Boot 模式，需要重新烧录才能正常启动。</string>
+    <string name="flash_cancel_text_early">还没有向设备写入任何数据，可以放心取消。</string>
+    <string name="flash_cancel_yes">取消烧录</string>
+    <string name="flash_keep_going">继续烧录</string>
+
+    <!-- 结果页 -->
+    <string name="result_success">烧录成功</string>
+    <string name="result_success_text">固件已写入设备。可以断开连接。</string>
+    <string name="result_warnings_title">烧录完成，但有校验告警</string>
+    <string name="result_warnings">%1$d 个分区写完后的回读校验没有通过，设备可能无法正常启动。建议检查供电和 OTG 线后重新烧录。</string>
+    <string name="result_failed">烧录失败</string>
+    <string name="result_cancelled">已取消烧录</string>
+    <string name="result_elapsed">用时 %1$s</string>
+    <string name="result_last_log">最后的日志</string>
+    <string name="export_log">导出日志</string>
+    <string name="export_done">日志已导出</string>
+    <string name="export_failed">导出失败</string>
+    <string name="back">返回</string>
+
+    <!-- 错误原因 -->
+    <string name="error_firmware_format">固件文件损坏、已加密或不是全志 IMG 格式。请重新下载固件后再试。</string>
+    <string name="error_firmware_entry_missing">固件里缺少烧录必需的文件（fes1 / U-Boot / 分区表等），或这种固件的打包方式暂不支持。</string>
+    <string name="error_no_device">等待期间没有检测到可烧录的全志设备。让板子进入 FEL 或烧录（FES）模式、接好 OTG 线后重新开始。</string>
+    <string name="error_device_open_failed">无法打开 USB 设备。请拔插一次，或在系统设置里清除本应用的 USB 默认设置后重试。</string>
+    <string name="error_permission_denied">没有获得 USB 设备访问权限。请在系统弹窗中点“允许”。</string>
+    <string name="error_usb_transfer">USB 传输失败。多为线材接触不良或供电不足：换一根短的 OTG 线、给板子外接供电后重试。</string>
+    <string name="error_usb_timeout">设备没有响应。板子可能在烧录中掉电或挂死，请重新进入 FEL 模式后再试。</string>
+    <string name="error_device_disconnected">设备在烧录途中断开。请检查供电和 OTG 线，然后重新烧录。</string>
+    <string name="error_protocol">设备拒绝了一条命令。这块板子的 FES / U-Boot 版本可能与此固件不匹配。</string>
+    <string name="error_invalid_device_mode">设备不处于 FEL 或 FES 模式。</string>
+    <string name="error_dram_init_failed">fes1 报告 DRAM 初始化失败。请确认固件与板型匹配。</string>
+    <string name="error_uboot_startup_timeout">U-Boot 启动后设备没有以 FES 模式重新出现。若期间出现过 USB 授权弹窗，请点“允许”（可勾选默认打开）后重试。</string>
+    <string name="error_verify_failed">设备回读的数据与写入的不一致。请检查供电后重新烧录。</string>
+    <string name="error_boot_component_missing">固件里缺少与设备存储类型对应的启动文件（Boot0 / Boot1）。</string>
+    <string name="error_cancelled">已取消。</string>
+    <string name="error_internal">程序内部错误。请导出日志以便排查。</string>
+
+    <!-- 通知 -->
+    <string name="notif_channel_name">烧录进度</string>
+    <string name="notif_preparing">正在准备固件</string>
+    <string name="notif_waiting">等待设备接入</string>
+    <string name="notif_flashing">正在烧录</string>
+    <string name="notif_partition">%1$s（%2$d/%3$d）</string>
+    <string name="notif_done">烧录成功</string>
+    <string name="notif_done_text">固件已写入设备</string>
+    <string name="notif_done_with_warnings">烧录完成，但有校验告警</string>
+    <string name="notif_failed">烧录失败</string>
+</resources>
